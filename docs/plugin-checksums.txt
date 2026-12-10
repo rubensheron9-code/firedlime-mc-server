@@ -1,0 +1,9 @@
+Pinned plugins for render.yaml
+
+EaglerXServer v1.1.1
+URL: https://github.com/lax1dude/eaglerxserver/releases/download/v1.1.1/EaglerXServer.jar
+SHA-256: 468cb07eb7ca466b21b439be75156d3d01579327f4c6dae5b67d471137a64208
+
+LoginSecurity v3.3.1
+URL: https://github.com/lenis0012/LoginSecurity/releases/download/v3.3.1/LoginSecurity-Spigot-3.3.1.jar
+SHA-256: 4dc2d19d81a0577230c0b3c06a9563c7c9aceb44acc19604770ec9d7bfc6903a
