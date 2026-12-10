@@ -14,7 +14,7 @@ ENV COPY_CONFIG_DEST=/data \
     MEMORY=256M \
     INIT_MEMORY=128M \
     MAX_MEMORY=256M \
-    JVM_OPTS="-XX:+UseSerialGC -XX:ActiveProcessorCount=1 -Xss192k -XX:MaxMetaspaceSize=96M -XX:MaxDirectMemorySize=48M -XX:ReservedCodeCacheSize=12M" \
+    JVM_OPTS="-XX:+UseSerialGC -XX:ActiveProcessorCount=1 -Xss1024k -XX:MaxMetaspaceSize=96M -XX:MaxDirectMemorySize=48M -XX:ReservedCodeCacheSize=12M" \
     MALLOC_ARENA_MAX=1 \
     CLEAN_SERVER_LIBRARIES=false \
     ONLINE_MODE=false \
