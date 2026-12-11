@@ -31,6 +31,6 @@ ENV COPY_CONFIG_DEST=/data \
     ALLOW_FLIGHT=true \
     ENABLE_COMMAND_BLOCK=true \
     MOTD="FiredLime Minecraft Server" \
-    PLUGINS="https://github.com/lax1dude/eaglerxserver/releases/download/v1.1.1/EaglerXServer.jar,https://github.com/lenis0012/LoginSecurity/releases/download/v3.3.1/LoginSecurity-Spigot-3.3.1.jar"
+    PLUGINS="https://github.com/lax1dude/eaglerxserver/releases/download/v1.1.1/EaglerXServer.jar,https://github.com/lenis0012/LoginSecurity/releases/download/v3.3.1/LoginSecurity-Spigot-3.3.1.jar,https://cdn.modrinth.com/data/Vebnzrzj/versions/kDV5uNjT/LuckPerms-Bukkit-5.5.95.jar,https://github.com/EssentialsX/Essentials/releases/download/2.19.7/EssentialsX-2.19.7.jar,https://github.com/EssentialsX/Essentials/releases/download/2.19.7/EssentialsXSpawn-2.19.7.jar,https://github.com/EssentialsX/Essentials/releases/download/2.19.7/EssentialsXChat-2.19.7.jar,https://github.com/MilkBowl/Vault/releases/download/1.7.3/Vault.jar,https://cdn.modrinth.com/data/1u6JkXh5/versions/JezAXbj7/worldedit-bukkit-6.1.9.jar"
 
 ENTRYPOINT ["/render-start.sh"]
