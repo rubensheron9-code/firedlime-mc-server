@@ -34,12 +34,16 @@ fetch_admins() {
   printf '%s' "${out}"
 }
 
+# Offline UUID v3 of "OfflinePlayer:<name>". Segment 4 is exactly 4 hex chars:
+# the RFC 4122 variant byte (2 chars) + the next 2 hex chars of the digest, and
+# segment 5 is the remaining 12. (An earlier version took 4 chars there, which
+# produced a 33-hex-char UUID that never matched Paper's, so nobody was op.)
 offline_uuid() {
   local n="$1" h b v
   h="$(printf 'OfflinePlayer:%s' "$n" | md5sum | cut -c1-32)"
   b=$(( 0x${h:16:2} ))
   v=$(( (b & 0x3f) | 0x80 ))
-  printf '%s-%s-3%s-%02x%s-%s' "${h:0:8}" "${h:8:4}" "${h:13:3}" "$v" "${h:18:4}" "${h:22:12}"
+  printf '%s-%s-3%s-%02x%s-%s' "${h:0:8}" "${h:8:4}" "${h:13:3}" "$v" "${h:18:2}" "${h:20:12}"
 }
 
 FO_ADMINS="$(fetch_admins)"
@@ -53,6 +57,9 @@ if [ -n "${FO_ADMINS}" ] && [[ "${FO_ADMINS}" != *"<"* ]] && [[ "${FO_ADMINS}" !
     done
     printf '[%s]\n' "${entries}"
   } > /data/ops.json
+  # Paper runs as a non-root user; leave the file writable so it can save the
+  # list itself (otherwise every boot logs "Failed to save operators list").
+  chmod 666 /data/ops.json 2>/dev/null || true
   echo "FiredLime: ops synced from WordPress: ${FO_ADMINS} (offline UUIDs written to ops.json)"
 else
   echo "FiredLime: WordPress admin sync unavailable this boot, keeping existing ops.json"
