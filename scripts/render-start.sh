@@ -7,6 +7,12 @@ export ENABLE_AUTOPAUSE="false"
 export ENABLE_AUTOSTOP="false"
 
 # FiredLime: sync WordPress admins into ops.json (op level 4) on every boot.
+# The ops list holds site usernames (made-up, not real Mojang accounts), so the
+# itzg OPS path can NOT be used: it resolves every name through PlayerDB and
+# Mojang, and when a lookup 500s the manage-users failure kills the whole boot
+# before Java ever starts. Instead we compute each name's offline-mode UUID
+# (UUID v3 of "OfflinePlayer:<name>", exactly what Paper/BungeeCord derive in
+# offline mode) and write ops.json ourselves.
 # Route 1 (primary): raw.githubusercontent.com JSON in this repo - reachable
 #   from Render with no bot filter in the way.
 # Route 2: authenticated REST /wp-json/fo/v1/admins with basic auth (env
@@ -28,10 +34,26 @@ fetch_admins() {
   printf '%s' "${out}"
 }
 
+offline_uuid() {
+  local n="$1" h b v
+  h="$(printf 'OfflinePlayer:%s' "$n" | md5sum | cut -c1-32)"
+  b=$(( 0x${h:16:2} ))
+  v=$(( (b & 0x3f) | 0x80 ))
+  printf '%s-%s-3%s-%02x%s-%s' "${h:0:8}" "${h:8:4}" "${h:13:3}" "$v" "${h:18:4}" "${h:22:12}"
+}
+
 FO_ADMINS="$(fetch_admins)"
 if [ -n "${FO_ADMINS}" ] && [[ "${FO_ADMINS}" != *"<"* ]] && [[ "${FO_ADMINS}" != *" "* ]] && [[ "${FO_ADMINS}" =~ ^[A-Za-z0-9_,]+$ ]]; then
-  export OPS="${FO_ADMINS}"
-  echo "FiredLime: ops synced from WordPress: ${OPS}"
+  mkdir -p /data
+  {
+    entries=""
+    for n in ${FO_ADMINS//,/ }; do
+      [ -n "${n}" ] || continue
+      entries="${entries:+${entries},}{\"uuid\":\"$(offline_uuid "${n}")\",\"name\":\"${n}\",\"level\":4,\"bypassesPlayerLimit\":false}"
+    done
+    printf '[%s]\n' "${entries}"
+  } > /data/ops.json
+  echo "FiredLime: ops synced from WordPress: ${FO_ADMINS} (offline UUIDs written to ops.json)"
 else
   echo "FiredLime: WordPress admin sync unavailable this boot, keeping existing ops.json"
 fi
